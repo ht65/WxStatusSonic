@@ -63,7 +63,7 @@ kotlin {
 }
 
 dependencies {
-    // 编译期 Xposed API（stub，仅用于编译；运行时由 LSPosed/MoonHook 提供）
+    // 编译期 Xposed API（stub，仅用于编译；运行时由 LSPosed 提供）
     compileOnly(files("libs/xposed-stub.jar"))
 
     implementation(platform("androidx.compose:compose-bom:2025.09.00"))

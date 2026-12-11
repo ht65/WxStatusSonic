@@ -24,7 +24,7 @@
 ## 使用方法
 
 1. 下载并安装本模块 APK。
-2. 打开你的管理器（LSPosed / MoonHook），在**模块**里启用 **WxStatusSonic**。
+2. 打开你的管理器（如 LSPosed），在**模块**里启用 **WxStatusSonic**。
 3. 进入本模块的**作用域**，勾选 **微信（com.tencent.mm）**，保存。
 4. 打开 WxStatusSonic，点一下蓝色的 **「停止微信」** 按钮。
 5. 重新打开微信，进入状态页即可有声音。
