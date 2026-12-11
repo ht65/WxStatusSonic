@@ -1,78 +1,69 @@
 # WxStatusSonic
 
-**Unmute WeChat "Status" videos** — a LSPosed / MoonHook module for WeChat 8.0.80 (ColorOS-style UI built with [COUI](https://suqi8.github.io/coui/)).
+让微信「状态」里的视频**直接出声**，不再自动静音。
 
-> 微信「状态」视频取消自动静音。状态/点开的状态直接出声，朋友圈信息流自动播放保持静音。
+![界面预览](docs/screenshots/home.png)
 
-![screenshot](docs/screenshots/home.png)
+## 它能做什么
 
-## 功能 / Features
-
-| 场景 | 行为 |
+| 场景 | 效果 |
 | --- | --- |
-| 我的 / 好友主页 状态视频 | 🔊 有声 |
-| 朋友圈里点开的状态 | 🔊 有声 |
-| 朋友圈信息流自动播放 | 🔇 保持静音 |
-| 语音 / 视频号 / 聊天视频 | 不受影响 |
+| 我的 / 好友主页的**状态视频** | 🔊 有声音 |
+| 在**朋友圈里点开**的状态 | 🔊 有声音 |
+| 朋友圈信息流**自动播放**的视频 | 🔇 保持静音，不打扰 |
+| 语音、视频号、聊天里的视频 | 不受影响 |
 
-- 打开 App 时检测一次：读取 LSP 配置库判断「模块是否启用 + 作用域是否勾选微信」
-- 显示 Root 授权状态（读取配置与「停止微信」需要 root）
-- COUI 主按钮「停止微信」（root 下 `am force-stop`）
-- 不改微信本体、不重打包、不动签名，随时可回滚
+简单说：**你主动点开看的，有声音；刷到自动播的，还是安静。**
 
-## 原理 / How it works
+## 使用前请确认
 
-WeChat's own thumbplayer does not use `MediaPlayer`; it mutes status videos by calling
-`AudioTrack.setVolume(0, 0)` (Android 17 only has the single-arg `setVolume(float)`).
+- 微信版本：**8.0.80**
+- 手机上已安装 **LSPosed / MoonHook** 等 Xposed 框架，并已 **Root**
+- 系统：Android 14 – 17（Android 17 实测可用）
 
-The module hooks `android.media.AudioTrack#setVolume` and, when the track's
-`AudioAttributes.contentType == CONTENT_TYPE_MUSIC`, raises a 0 volume to `1.0`.
-Feed auto-play uses `contentType == UNKNOWN`, so it stays muted.
+## 使用方法
 
-Also hooked (fallbacks / scene hints):
+1. 下载并安装本模块 APK。
+2. 打开你的管理器（LSPosed / MoonHook），在**模块**里启用 **WxStatusSonic**。
+3. 进入本模块的**作用域**，勾选 **微信（com.tencent.mm）**，保存。
+4. 打开 WxStatusSonic，点一下蓝色的 **「停止微信」** 按钮。
+5. 重新打开微信，进入状态页即可有声音。
 
-- `android.media.MediaPlayer#setVolume / start`
-- `ts4.u#C(boolean)`, `ts4.e0#setOutputMute`, `com.tencent.thumbplayer.tplayer.TPPlayer#setOutputMute`
-- `MultiMediaEffectVideoLayout#setMute`, `MMRecyclerVideoLayout#setMute`
-- `com.tencent.mm.plugin.textstatus.ui.s3#M`, `...ui.g4#c`
-- `com.tencent.mm.plugin.sight.decode.ui.VideoPlayView#setMute`
-- `android.app.Activity#onResume/onPause` (current-page tracking)
-- `ClassLoader#loadClass` (lazy hooking, survives plugin class loaders)
+> 之后每次改动了模块设置，都需要「停止微信 → 重开微信」才会生效。
 
-More details: [docs/REVERSE-ENGINEERING.md](docs/REVERSE-ENGINEERING.md)
+## 界面说明
 
-## 环境 / Requirements
+打开 App 会看到当前状态：
 
-- 微信 8.0.80 (versionCode 3220), Android 14–17 (tested on Android 17 / SDK 37)
-- LSPosed 或 MoonHook（作用域勾选 `com.tencent.mm`）
-- 构建：JDK 17、Android SDK platform 36、Gradle 9.1
+- **已勾选微信**：模块已启用，且作用域包含微信 —— 正常可用。
+- **已启用，但没勾选微信**：去作用域里把微信勾上。
+- **模块未启用**：在管理器里把本模块开关打开。
+- **无法读取 LSP 配置**：通常是未授予 Root，或管理器配置结构不兼容。
+- **Root 权限**：显示是否已授予（读取配置和「停止微信」需要）。
+- **停止微信**：一键结束微信进程，让新设置生效（需要 Root）。
+- **复制诊断命令**：反馈问题时，把日志命令复制给开发者。
 
-## 构建 / Build
+## 常见问题
 
-```bash
-./gradlew :app:assembleRelease
-```
+**Q：显示「未勾选微信」，但我明明勾了？**
+A：先确认勾选后点了「保存」，再点「停止微信」重开微信，然后重新打开本 App 查看。
 
-或使用本机 Gradle：
+**Q：点「停止微信」没反应？**
+A：需要给本模块授予 Root 权限；没有 Root 时按钮是灰的。
 
-```powershell
-$env:JAVA_HOME="<jdk17>"; $env:ANDROID_HOME="<android-sdk>"; $env:GRADLE_USER_HOME="<gradle-home>"
-gradle -p . :app:assembleRelease
-```
+**Q：状态视频还是没声音？**
+A：确认微信版本是 8.0.80。微信升级后类名可能变化，需要等待适配。
 
-签名是可选的：复制 `keystore.properties.example` 为 `keystore.properties` 并填写后，
-release 构建才会自动签名；否则产物未签名。
+**Q：朋友圈自动播放会不会也被打开声音？**
+A：不会。朋友圈信息流自动播放保持静音，只有你主动点开的视频/状态才会出声。
 
-## 安装 / Install
+**Q：会不会修改微信本体或签名？**
+A：不会。这是运行时模块，不改微信安装包；在管理器里关闭模块即可完全撤销。
 
-1. `adb install -r app-release.apk`
-2. 在 LSPosed/MoonHook 中启用本模块，作用域勾选「微信」
-3. 用 App 内「停止微信」或手动强制停止微信，再打开微信
+## 致谢
 
-## 鸣谢 / Credits
+- 界面基于 [COUI](https://github.com/suqi8/coui)（ColorOS 17 风格 Compose 组件库）。
 
-- UI: [COUI](https://github.com/suqi8/coui) — ColorOS 17 style Compose Multiplatform components (Apache-2.0)
+## 许可
 
-## License
-
-MIT — see [LICENSE](LICENSE).
+本项目使用 MIT License，详见 [LICENSE](LICENSE)。
