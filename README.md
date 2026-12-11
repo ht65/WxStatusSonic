@@ -4,7 +4,7 @@
 
 > 微信「状态」视频取消自动静音。状态/点开的状态直接出声，朋友圈信息流自动播放保持静音。
 
-![screenshot](docs/screenshots/main.png)
+![screenshot](docs/screenshots/home.png)
 
 ## 功能 / Features
 
