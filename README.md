@@ -18,7 +18,7 @@
 ## 使用前请确认
 
 - 微信版本：**8.0.80**
-- 手机上已安装 **LSPosed / MoonHook** 等 Xposed 框架，并已 **Root**
+- 手机上已安装 **LSPosed** 等 Xposed 框架，并已 **Root**
 - 系统：Android 14 – 17（Android 17 实测可用）
 
 ## 使用方法
